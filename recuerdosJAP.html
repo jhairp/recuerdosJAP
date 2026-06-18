@@ -1,0 +1,565 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Recuerdos JAP | Album visual</title>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox/dist/css/glightbox.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --ink: #181818;
+  --paper: #fbfaf7;
+  --paper-soft: #f0ebe3;
+  --clay: #b85f45;
+  --moss: #526b55;
+  --sun: #d7aa42;
+  --sea: #315f72;
+  --white: #ffffff;
+  --muted: #706a62;
+  --line: rgba(24,24,24,0.12);
+  --shadow: 0 18px 50px rgba(24,24,24,0.18);
+  --radius: 8px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: Inter, system-ui, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.5;
+  overflow-x: hidden;
+}
+a { color: inherit; }
+img, video { display: block; width: 100%; }
+
+.navbar {
+  position: fixed;
+  z-index: 30;
+  inset: 0 0 auto;
+  height: 64px;
+  padding: 0 clamp(16px, 4vw, 48px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--white);
+  background: linear-gradient(to bottom, rgba(0,0,0,0.55), rgba(0,0,0,0));
+  transition: background 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+}
+.navbar.scrolled {
+  background: rgba(251,250,247,0.94);
+  color: var(--ink);
+  box-shadow: 0 2px 24px rgba(0,0,0,0.08);
+  backdrop-filter: blur(14px);
+}
+.nav-brand {
+  font-weight: 800;
+  text-decoration: none;
+  letter-spacing: 0;
+}
+.nav-links {
+  display: flex;
+  gap: clamp(12px, 3vw, 28px);
+  list-style: none;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+.nav-links a { text-decoration: none; opacity: 0.82; }
+.nav-links a:hover { opacity: 1; }
+
+.hero {
+  min-height: 92vh;
+  position: relative;
+  display: grid;
+  align-items: end;
+  padding: 96px clamp(16px, 4vw, 48px) 32px;
+  background: #101010;
+  color: var(--white);
+  overflow: hidden;
+}
+.hero-collage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 8px;
+  padding: 8px;
+  opacity: 0.86;
+}
+.hero-collage a,
+.hero-collage video {
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: #242424;
+}
+.hero-collage img,
+.hero-collage video {
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.7s ease;
+}
+.hero-collage a:hover img { transform: scale(1.04); }
+.hero-collage .wide { grid-column: span 2; }
+.hero-collage .tall { grid-row: span 2; }
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to top, rgba(0,0,0,0.84), rgba(0,0,0,0.20) 56%, rgba(0,0,0,0.32)),
+    radial-gradient(circle at 16% 74%, rgba(184,95,69,0.55), transparent 32%),
+    radial-gradient(circle at 86% 28%, rgba(49,95,114,0.45), transparent 34%);
+}
+.hero-content {
+  position: relative;
+  z-index: 2;
+  width: min(880px, 100%);
+}
+.hero-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 12px;
+  margin-bottom: 16px;
+  border: 1px solid rgba(255,255,255,0.34);
+  background: rgba(255,255,255,0.12);
+  border-radius: 999px;
+  backdrop-filter: blur(10px);
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.hero h1 {
+  font-family: "Playfair Display", serif;
+  font-size: clamp(3rem, 9vw, 7.4rem);
+  line-height: 0.92;
+  letter-spacing: 0;
+  max-width: 760px;
+}
+.hero p {
+  max-width: 560px;
+  margin-top: 18px;
+  color: rgba(255,255,255,0.82);
+  font-size: clamp(0.98rem, 1.7vw, 1.16rem);
+}
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  text-decoration: none;
+  font-weight: 800;
+  border: 1px solid rgba(255,255,255,0.38);
+  background: rgba(255,255,255,0.12);
+  color: var(--white);
+  backdrop-filter: blur(10px);
+}
+.btn.primary {
+  background: var(--white);
+  color: var(--ink);
+  border-color: var(--white);
+}
+
+.section {
+  padding: clamp(44px, 7vw, 82px) clamp(16px, 4vw, 48px);
+}
+.section-inner { max-width: 1280px; margin: 0 auto; }
+.section-head {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 22px;
+}
+.eyebrow {
+  color: var(--clay);
+  font-size: 0.76rem;
+  font-weight: 900;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.section-title {
+  font-size: clamp(1.8rem, 4vw, 3.25rem);
+  line-height: 1;
+  letter-spacing: 0;
+}
+.section-note {
+  color: var(--muted);
+  max-width: 390px;
+  font-size: 0.95rem;
+}
+
+.album-grid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  grid-auto-rows: 128px;
+  gap: 10px;
+}
+.album-item {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--paper-soft);
+  box-shadow: 0 1px 0 var(--line);
+}
+.album-item.big { grid-column: span 6; grid-row: span 4; }
+.album-item.medium { grid-column: span 3; grid-row: span 3; }
+.album-item.small { grid-column: span 3; grid-row: span 2; }
+.album-item.wide { grid-column: span 6; grid-row: span 2; }
+.album-item img {
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.55s ease, filter 0.55s ease;
+}
+.album-item:hover img { transform: scale(1.05); filter: saturate(1.05); }
+.album-caption {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 18px;
+  color: var(--white);
+  background: linear-gradient(to top, rgba(0,0,0,0.74), rgba(0,0,0,0));
+  font-weight: 800;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.album-item:hover .album-caption { opacity: 1; }
+
+.video-band {
+  background: #171717;
+  color: var(--white);
+}
+.video-band .eyebrow { color: var(--sun); }
+.video-band .section-note { color: rgba(255,255,255,0.68); }
+.video-frame {
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: #050505;
+  box-shadow: var(--shadow);
+  display: block;
+  position: relative;
+  cursor: zoom-in;
+  text-decoration: none;
+}
+.video-frame video {
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.45s ease, filter 0.45s ease;
+  pointer-events: none;
+}
+.video-frame:hover video {
+  transform: scale(1.04);
+  filter: brightness(0.82);
+}
+.play-overlay {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 14px;
+  min-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.92);
+  color: var(--ink);
+  font-size: 0.86rem;
+  font-weight: 900;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.video-frame:hover .play-overlay,
+.video-frame:focus-visible .play-overlay {
+  opacity: 1;
+  transform: translateY(0);
+}
+.video-info {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 2px 0;
+  font-weight: 800;
+}
+.video-info span {
+  color: rgba(255,255,255,0.6);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+.swiper { padding: 6px 4px 44px !important; }
+.swiper-slide { width: min(320px, 78vw) !important; }
+.swiper-button-next,
+.swiper-button-prev {
+  width: 42px !important;
+  height: 42px !important;
+  border-radius: 50%;
+  color: var(--ink) !important;
+  background: rgba(255,255,255,0.92);
+}
+.swiper-button-next::after,
+.swiper-button-prev::after { font-size: 15px !important; font-weight: 900; }
+.swiper-pagination-bullet { background: rgba(255,255,255,0.45) !important; }
+.swiper-pagination-bullet-active { background: var(--sun) !important; }
+
+.add-more {
+  background: var(--paper-soft);
+}
+.add-panel {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.add-card {
+  border: 1px dashed rgba(24,24,24,0.28);
+  border-radius: var(--radius);
+  padding: clamp(18px, 3vw, 28px);
+  background: rgba(255,255,255,0.55);
+}
+.add-card h3 {
+  font-size: 1.08rem;
+  margin-bottom: 8px;
+}
+.add-card p {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+.code-pill {
+  display: inline-flex;
+  margin-top: 14px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--white);
+  font-family: Consolas, monospace;
+  font-size: 0.86rem;
+}
+
+.mini-story {
+  padding: 30px clamp(16px, 4vw, 48px);
+  background: var(--moss);
+  color: var(--white);
+  text-align: center;
+}
+.mini-story p {
+  max-width: 760px;
+  margin: 0 auto;
+  font-size: clamp(1rem, 2vw, 1.3rem);
+  font-weight: 700;
+}
+footer {
+  padding: 28px clamp(16px, 4vw, 48px);
+  background: var(--ink);
+  color: rgba(255,255,255,0.72);
+  text-align: center;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 900px) {
+  .hero-collage { grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, 1fr); }
+  .hero-collage .tall { grid-row: span 1; }
+  .hero-collage .wide { grid-column: span 2; }
+  .section-head { display: block; }
+  .section-note { margin-top: 10px; }
+  .album-grid { grid-template-columns: repeat(6, 1fr); grid-auto-rows: 110px; }
+  .album-item.big, .album-item.medium, .album-item.small, .album-item.wide { grid-column: span 3; grid-row: span 3; }
+  .add-panel { grid-template-columns: 1fr; }
+}
+@media (max-width: 620px) {
+  .nav-links { gap: 12px; font-size: 0.8rem; }
+  .nav-links li:last-child { display: none; }
+  .hero { min-height: 86vh; }
+  .hero-collage { gap: 5px; padding: 5px; opacity: 0.75; }
+  .album-grid { display: block; }
+  .album-item { height: auto; margin-bottom: 10px; }
+  .album-item img { height: auto; }
+  .album-caption { opacity: 1; }
+}
+</style>
+</head>
+<body>
+<nav class="navbar" id="navbar">
+  <a class="nav-brand" href="#inicio">Recuerdos JAP</a>
+  <ul class="nav-links">
+    <li><a href="#fotos">Fotos</a></li>
+    <li><a href="#videos">Videos</a></li>
+  </ul>
+</nav>
+
+<header class="hero" id="inicio">
+  <div class="hero-collage">
+    <a class="glightbox tall" href="fotos/foto1.jpeg"><img src="fotos/foto1.jpeg" alt=""></a>
+    <a class="glightbox wide" href="videos/video1.mp4" data-gallery="videos" data-type="video" data-title="Video 1"><video class="auto-video" src="videos/video1.mp4" muted loop playsinline preload="metadata"></video></a>
+    <a class="glightbox" href="fotos/foto2.jpeg"><img src="fotos/foto2.jpeg" alt=""></a>
+    <a class="glightbox" href="videos/video2.mp4" data-gallery="videos" data-type="video" data-title="Video 2"><video class="auto-video" src="videos/video2.mp4" muted loop playsinline preload="metadata"></video></a>
+    <a class="glightbox" href="fotos/foto3.jpeg"><img src="fotos/foto3.jpeg" alt=""></a>
+  </div>
+
+  <div class="hero-content">
+    <div class="hero-kicker">Album de fotos y videos</div>
+    <h1>Recuerdos JAP</h1>
+    <p>Una colección visual de momentos especiales. La historia la cuentan las imágenes; el texto solo acompaña.</p>
+    <div class="hero-actions">
+      <a class="btn primary" href="#fotos">Ver fotos</a>
+      <a class="btn" href="#videos">Ver videos</a>
+    </div>
+  </div>
+</header>
+
+<section class="section" id="fotos">
+  <div class="section-inner">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Fotos</div>
+        <h2 class="section-title">Galería principal</h2>
+      </div>
+      <p class="section-note">Haz clic en cualquier imagen para verla grande. Puedes seguir agregando fotos en la carpeta <strong>fotos</strong>.</p>
+    </div>
+
+    <div class="album-grid">
+      <a class="album-item big glightbox" href="fotos/foto1.jpeg" data-gallery="recuerdos" data-title="Recuerdo JAP 1">
+        <img src="fotos/foto1.jpeg" alt="Recuerdo JAP 1" loading="lazy">
+        <div class="album-caption">Recuerdo JAP 1</div>
+      </a>
+      <a class="album-item medium glightbox" href="fotos/foto2.jpeg" data-gallery="recuerdos" data-title="Recuerdo JAP 2">
+        <img src="fotos/foto2.jpeg" alt="Recuerdo JAP 2" loading="lazy">
+        <div class="album-caption">Recuerdo JAP 2</div>
+      </a>
+      <a class="album-item medium glightbox" href="fotos/foto3.jpeg" data-gallery="recuerdos" data-title="Recuerdo JAP 3">
+        <img src="fotos/foto3.jpeg" alt="Recuerdo JAP 3" loading="lazy">
+        <div class="album-caption">Recuerdo JAP 3</div>
+      </a>
+
+      <!-- Para agregar otra foto, duplica este bloque y cambia foto4.jpeg por el nombre real.
+      <a class="album-item wide glightbox" href="fotos/foto4.jpeg" data-gallery="recuerdos" data-title="Recuerdo JAP 4">
+        <img src="fotos/foto4.jpeg" alt="Recuerdo JAP 4" loading="lazy">
+        <div class="album-caption">Recuerdo JAP 4</div>
+      </a>
+      -->
+    </div>
+  </div>
+</section>
+
+<section class="mini-story">
+  <p>Pequeños instantes, grandes recuerdos. Este álbum está pensado para crecer con cada nueva actividad.</p>
+</section>
+
+<section class="section video-band" id="videos">
+  <div class="section-inner">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Videos</div>
+        <h2 class="section-title">Momentos en movimiento</h2>
+      </div>
+      <p class="section-note">Los videos se reproducen sin sonido como vista previa. Haz clic en uno para verlo grande, con controles y sonido.</p>
+    </div>
+
+    <div class="swiper swiper-video">
+      <div class="swiper-wrapper">
+        <div class="swiper-slide">
+          <a class="video-frame glightbox" href="videos/video1.mp4" data-gallery="videos" data-type="video" data-title="Video 1"><video class="auto-video" src="videos/video1.mp4" muted loop playsinline preload="metadata"></video><span class="play-overlay">Ver con sonido</span></a>
+          <div class="video-info">Video 1 <span>Recuerdo JAP</span></div>
+        </div>
+        <div class="swiper-slide">
+          <a class="video-frame glightbox" href="videos/video2.mp4" data-gallery="videos" data-type="video" data-title="Video 2"><video class="auto-video" src="videos/video2.mp4" muted loop playsinline preload="metadata"></video><span class="play-overlay">Ver con sonido</span></a>
+          <div class="video-info">Video 2 <span>Recuerdo JAP</span></div>
+        </div>
+        <div class="swiper-slide">
+          <a class="video-frame glightbox" href="videos/video3.mp4" data-gallery="videos" data-type="video" data-title="Video 3"><video class="auto-video" src="videos/video3.mp4" muted loop playsinline preload="metadata"></video><span class="play-overlay">Ver con sonido</span></a>
+          <div class="video-info">Video 3 <span>Recuerdo JAP</span></div>
+        </div>
+        <div class="swiper-slide">
+          <a class="video-frame glightbox" href="videos/video4.mp4" data-gallery="videos" data-type="video" data-title="Video 4"><video class="auto-video" src="videos/video4.mp4" muted loop playsinline preload="metadata"></video><span class="play-overlay">Ver con sonido</span></a>
+          <div class="video-info">Video 4 <span>Recuerdo JAP</span></div>
+        </div>
+
+        <!-- Para agregar otro video, duplica este bloque y cambia video5.mp4 por el nombre real.
+        <div class="swiper-slide">
+          <a class="video-frame glightbox" href="videos/video5.mp4" data-gallery="videos" data-type="video" data-title="Video 5"><video class="auto-video" src="videos/video5.mp4" muted loop playsinline preload="metadata"></video><span class="play-overlay">Ver con sonido</span></a>
+          <div class="video-info">Video 5 <span>Recuerdo JAP</span></div>
+        </div>
+        -->
+      </div>
+      <div class="swiper-button-prev"></div>
+      <div class="swiper-button-next"></div>
+      <div class="swiper-pagination"></div>
+    </div>
+  </div>
+</section>
+
+
+<footer>Recuerdos JAP | Album de fotos y videos</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/glightbox/dist/js/glightbox.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+<script>
+window.addEventListener('scroll', function() {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 40);
+});
+
+GLightbox({
+  selector: '.glightbox',
+  touchNavigation: true,
+  loop: true,
+  skin: 'clean',
+  autoplayVideos: true,
+  videosWidth: '1040px'
+});
+
+new Swiper('.swiper-video', {
+  slidesPerView: 'auto',
+  spaceBetween: 18,
+  centeredSlides: false,
+  grabCursor: true,
+  navigation: {
+    nextEl: '.swiper-button-next',
+    prevEl: '.swiper-button-prev'
+  },
+  pagination: {
+    el: '.swiper-pagination',
+    clickable: true
+  },
+  breakpoints: {
+    760: { spaceBetween: 22 },
+    1100: { spaceBetween: 26 }
+  }
+});
+
+const videoObserver = new IntersectionObserver(function(entries) {
+  entries.forEach(function(entry) {
+    const video = entry.target;
+    if (entry.isIntersecting) {
+      video.play().catch(function() {});
+    } else {
+      video.pause();
+    }
+  });
+}, { threshold: 0.38 });
+
+document.querySelectorAll('.auto-video').forEach(function(video) {
+  videoObserver.observe(video);
+});
+</script>
+</body>
+</html>
+
+
+
+
+
